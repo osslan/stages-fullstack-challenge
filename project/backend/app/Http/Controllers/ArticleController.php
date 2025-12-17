@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class ArticleController extends Controller
 {
@@ -13,22 +14,28 @@ class ArticleController extends Controller
      */
     public function index(Request $request)
     {
-        $articles = Article::all();
+        // Cache articles list for 1 minute (60 seconds)
+        // Articles change more frequently than stats, so shorter cache duration
+        $cacheKey = 'articles_list' . ($request->has('performance_test') ? '_perf' : '');
+        
+        $articles = Cache::remember($cacheKey, 60, function () use ($request) {
+            $articles = Article::with(['author', 'comments'])->get();
 
-        $articles = $articles->map(function ($article) use ($request) {
-            if ($request->has('performance_test')) {
-                usleep(30000); // 30ms par article pour simuler le coût du N+1
-            }
+            return $articles->map(function ($article) use ($request) {
+                if ($request->has('performance_test')) {
+                    usleep(30000); // 30ms par article pour simuler le coût du N+1
+                }
 
-            return [
-                'id' => $article->id,
-                'title' => $article->title,
-                'content' => substr($article->content, 0, 200) . '...',
-                'author' => $article->author->name,
-                'comments_count' => $article->comments->count(),
-                'published_at' => $article->published_at,
-                'created_at' => $article->created_at,
-            ];
+                return [
+                    'id' => $article->id,
+                    'title' => $article->title,
+                    'content' => substr($article->content, 0, 200) . '...',
+                    'author' => $article->author->name,
+                    'comments_count' => $article->comments->count(),
+                    'published_at' => $article->published_at,
+                    'created_at' => $article->created_at,
+                ];
+            });
         });
 
         return response()->json($articles);
@@ -108,6 +115,11 @@ class ArticleController extends Controller
             'published_at' => now(),
         ]);
 
+        // Invalidate cache when new article is created
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
+
         return response()->json($article, 201);
     }
 
@@ -125,6 +137,11 @@ class ArticleController extends Controller
 
         $article->update($validated);
 
+        // Invalidate cache when article is updated
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
+
         return response()->json($article);
     }
 
@@ -135,6 +152,11 @@ class ArticleController extends Controller
     {
         $article = Article::findOrFail($id);
         $article->delete();
+
+        // Invalidate cache when article is deleted
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
 
         return response()->json(['message' => 'Article deleted successfully']);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Article;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CommentController extends Controller
 {
@@ -35,6 +36,11 @@ class CommentController extends Controller
         $comment = Comment::create($validated);
         $comment->load('user');
 
+        // Invalidate cache when new comment is created
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
+
         return response()->json($comment, 201);
     }
 
@@ -48,14 +54,24 @@ class CommentController extends Controller
 
         $comment->delete();
 
-        $remainingComments = Comment::where('article_id', $articleId)->get();
-        $firstComment = $remainingComments[0];
+        // Invalidate cache when comment is deleted
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
 
-        return response()->json([
+        $remainingComments = Comment::where('article_id', $articleId)->get();
+        
+        $response = [
             'message' => 'Comment deleted successfully',
             'remaining_count' => $remainingComments->count(),
-            'first_remaining' => $firstComment,
-        ]);
+        ];
+        
+        // Only include first_remaining if there are remaining comments
+        if ($remainingComments->count() > 0) {
+            $response['first_remaining'] = $remainingComments->first();
+        }
+
+        return response()->json($response);
     }
 
     /**
@@ -70,6 +86,11 @@ class CommentController extends Controller
         ]);
 
         $comment->update($validated);
+
+        // Invalidate cache when comment is updated
+        Cache::forget('articles_list');
+        Cache::forget('articles_list_perf');
+        Cache::forget('blog_stats');
 
         return response()->json($comment);
     }
