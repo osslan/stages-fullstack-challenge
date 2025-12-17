@@ -24,7 +24,25 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        if ($user->password !== $credentials['password']) {
+        // Check password using Hash::check for hashed passwords
+        // Also support plain text passwords for backward compatibility during migration
+        $passwordValid = false;
+        
+        // Check if password is hashed (bcrypt starts with $2y$)
+        if (str_starts_with($user->password, '$2y$')) {
+            $passwordValid = Hash::check($credentials['password'], $user->password);
+        } else {
+            // Plain text password (backward compatibility)
+            $passwordValid = ($user->password === $credentials['password']);
+            
+            // Auto-migrate: hash the plain text password for future use
+            if ($passwordValid) {
+                $user->password = Hash::make($credentials['password']);
+                $user->save();
+            }
+        }
+        
+        if (!$passwordValid) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
@@ -52,7 +70,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
+            'password' => Hash::make($validated['password']),
         ]);
 
         return response()->json([
