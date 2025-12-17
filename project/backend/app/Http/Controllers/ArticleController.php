@@ -13,7 +13,9 @@ class ArticleController extends Controller
      */
     public function index(Request $request)
     {
-        $articles = Article::all();
+        // Use eager loading to prevent N+1 query problem
+        // This loads all articles, authors, and comments in just 3 queries instead of 101+
+        $articles = Article::with(['author', 'comments'])->get();
 
         $articles = $articles->map(function ($article) use ($request) {
             if ($request->has('performance_test')) {
