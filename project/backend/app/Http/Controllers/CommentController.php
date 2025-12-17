@@ -49,13 +49,18 @@ class CommentController extends Controller
         $comment->delete();
 
         $remainingComments = Comment::where('article_id', $articleId)->get();
-        $firstComment = $remainingComments[0];
-
-        return response()->json([
+        
+        $response = [
             'message' => 'Comment deleted successfully',
             'remaining_count' => $remainingComments->count(),
-            'first_remaining' => $firstComment,
-        ]);
+        ];
+        
+        // Only include first_remaining if there are remaining comments
+        if ($remainingComments->count() > 0) {
+            $response['first_remaining'] = $remainingComments->first();
+        }
+
+        return response()->json($response);
     }
 
     /**
