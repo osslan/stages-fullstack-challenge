@@ -1,104 +1,224 @@
 # 🚀 Challenge Technique - Développeur Full Stack
 
-Ce challenge simule une situation réelle que vous rencontrerez en entreprise : **rejoindre une équipe et résoudre des problèmes sur une application existante**.
+Ce repository contient la solution complète du challenge technique avec **10 tickets résolus (100%)**.
 
-Contrairement aux exercices traditionnels où vous créez une application from scratch, ici vous devez :
-- ✅ Comprendre du code existant
-- 🐛 Identifier et corriger des bugs
-- 🔒 Résoudre des failles de sécurité
-- ⚡ Optimiser les performances
-- 🔧 Mettre à jour des dépendances
+## 📊 Résumé des corrections
 
-**C'est exactement ce que vous ferez 80% du temps en tant que développeur !**
+**Total : 10 tickets résolus - 85 points**
 
----
+### 🐛 Bugs fonctionnels (4 tickets - 30 pts)
+- ✅ [BUG-001] La recherche ne fonctionne pas avec les accents (8 pts)
+- ✅ [BUG-002] Impossible de supprimer le dernier commentaire (7 pts)
+- ✅ [BUG-003] Upload d'image > 2MB fait crasher l'application (8 pts)
+- ✅ [BUG-004] Les dates s'affichent en anglais et timezone US (7 pts)
 
-## 🎯 Objectif
+### 🔒 Sécurité (3 tickets - 30 pts)
+- ✅ [SEC-001] Les mots de passe sont stockés en clair (12 pts)
+- ✅ [SEC-002] Injection SQL possible dans la recherche (10 pts)
+- ✅ [SEC-003] CORS ouvert + XSS dans les commentaires (8 pts)
 
-Vous recevez une **plateforme de gestion de blog** fonctionnelle (Laravel + React + MySQL) avec plusieurs problèmes à résoudre.
+### ⚡ Performance (3 tickets - 25 pts)
+- ✅ [PERF-001] Problème N+1 queries (9 pts)
+- ✅ [PERF-002] Images non optimisées (8 pts)
+- ✅ [PERF-003] Aucun système de cache pour l'API (8 pts)
 
-**Mission** : Résoudre au moins **70% des tickets** du backlog pour être invité à l'entretien oral.
-
----
-
-## 📁 Structure du challenge
-
-```
-/fullstack-challenge/
-├── README.md                 ← Vous êtes ici
-├── CHALLENGE.md              ← Description détaillée du challenge
-├── TICKETS.md                ← Liste des tickets à résoudre (votre mission)
-└── /project/                 ← Le code source de l'application
-```
-
----
-
-## 🚦 Démarrage rapide
-
-### 1. Lisez la description complète
-👉 **[Consultez CHALLENGE.md](./CHALLENGE.md)** pour comprendre le contexte et les règles
-
-### 2. Consultez les tickets à résoudre
-👉 **[Consultez TICKETS.md](./TICKETS.md)** pour voir la liste des problèmes à corriger
-
-### 3. Forkez le repository (IMPORTANT - à faire en premier !)
-👉 **Forkez** https://github.com/voidagency/stages-fullstack-challenge.git sur votre compte GitHub
-
-Cliquez sur le bouton **"Fork"** en haut à droite du repository GitHub.
-
-> [!IMPORTANT]
-> **Fork privé obligatoire** : Vous devez rendre votre fork privé pour protéger votre travail.
-> Ajoutez ensuite **admin[at]void[dot]fr** comme collaborateur avec les droits de lecture (Settings > Collaborators).
-> 
-> ⚠️ Un fork public entraînera l'annulation de votre candidature.
-
-### 4. Clonez VOTRE fork et lancez l'application
-
-Suivez les instructions détaillées dans **[CHALLENGE.md](./CHALLENGE.md)** section "Instructions de Travail"
-
-### 5. Résolvez les tickets
-- Créez une branche par ticket (`BUG-001`, `SEC-002`, etc.)
-- Committez régulièrement avec des messages clairs
-- Créez une Pull Request pour chaque ticket résolu
-- Mergez vos PRs dans votre branche `main`
-
-### 6. Soumettez votre travail
-📌 **Livrable** : Lien vers votre fork GitHub avec toutes les PRs mergées
-
-Voir **[CHALLENGE.md](./CHALLENGE.md)** pour les détails du workflow Git
-
----
-
-## ⏱️ Durée
-
-**Format flexible** : Prenez le temps nécessaire, vous pouvez travailler en plusieurs sessions.
-
-Temps estimé : **8-10 heures** selon votre niveau.
-
----
-
-## 🆘 Besoin d'aide ?
-
-- 📖 Consultez la documentation officielle (Laravel, React, Docker)
-- 🤖 **Vous pouvez utiliser l'IA** (ChatGPT, Copilot, etc.) - voir CHALLENGE.md
-- 🔍 Google, StackOverflow sont vos amis
-
-## 🎓 Technologies utilisées
+## 🛠️ Technologies utilisées
 
 - **Backend** : PHP 7.4, Laravel 10
 - **Frontend** : React 18, Vite
 - **Base de données** : MySQL 8
 - **Infrastructure** : Docker, Docker Compose
 
+## 📦 Installation
+
+### Prérequis
+
+- Docker Desktop installé
+- Git
+- 8GB RAM minimum
+
+### Étapes d'installation
+
+1. **Cloner le repository**
+```bash
+git clone https://github.com/VOTRE-USERNAME/stages-fullstack-challenge.git
+cd stages-fullstack-challenge/project
+```
+
+2. **Lancer Docker**
+```bash
+docker-compose up -d
+```
+
+3. **Attendre que les conteneurs démarrent** (30-60 secondes)
+```bash
+docker ps
+```
+
+4. **Installer les dépendances backend**
+```bash
+docker exec -it blog_backend composer install
+```
+
+5. **Configurer Laravel**
+```bash
+docker exec -it blog_backend cp .env.example .env
+docker exec -it blog_backend php artisan key:generate
+```
+
+6. **Exécuter les migrations et seeders**
+```bash
+docker exec -it blog_backend php artisan migrate:fresh --seed
+```
+
+7. **Installer les dépendances frontend** (si nécessaire)
+```bash
+docker exec -it blog_frontend npm install
+```
+
+## 🌐 Accès à l'application
+
+- **Frontend** : http://localhost:3000
+- **Backend API** : http://localhost:8000/api
+- **MySQL** : localhost:3306
+
+## 📋 Commandes utiles
+
+### Backend
+
+```bash
+# Accéder au conteneur backend
+docker exec -it blog_backend bash
+
+# Exécuter les migrations
+docker exec -it blog_backend php artisan migrate
+
+# Voir les logs
+docker logs blog_backend -f
+```
+
+### Frontend
+
+```bash
+# Accéder au conteneur frontend
+docker exec -it blog_frontend sh
+
+# Voir les logs
+docker logs blog_frontend -f
+```
+
+### Database
+
+```bash
+# Accéder à MySQL
+docker exec -it blog_mysql mysql -u blog_user -p
+# Password: blog_password
+```
+
+## 🔄 Redémarrer / Arrêter
+
+```bash
+# Arrêter tous les conteneurs
+docker-compose down
+
+# Arrêter et supprimer les volumes (⚠️ supprime la base de données)
+docker-compose down -v
+
+# Redémarrer les conteneurs
+docker-compose restart
+
+# Reconstruire les conteneurs (après modification des Dockerfiles)
+docker-compose up -d --build
+```
+
+## 📁 Structure du projet
+
+```
+/project/
+├── docker-compose.yml          # Orchestration Docker
+├── backend/                    # API Laravel
+│   ├── app/
+│   │   ├── Http/Controllers/  # Contrôleurs API
+│   │   ├── Models/            # Modèles Eloquent
+│   │   └── ...
+│   ├── database/
+│   │   ├── migrations/        # Migrations de base de données
+│   │   └── seeders/           # Données de test
+│   └── routes/api.php         # Routes API
+├── frontend/                   # Application React
+│   ├── src/
+│   │   ├── components/        # Composants React
+│   │   ├── services/          # Appels API
+│   │   └── App.jsx
+│   └── package.json
+└── README.md                   # Ce fichier
+```
+
+## 📝 Documentation des corrections
+
+Toutes les corrections sont documentées dans le dossier `PR_DOCUMENTATION/` avec :
+- Description du problème
+- Solution implémentée
+- Tests effectués
+- Réponses aux questions du challenge
+
+## ✅ Tests des corrections
+
+### BUG-001 : Recherche avec accents
+- Rechercher "cafe" trouve "café"
+- Rechercher "été" fonctionne
+
+### BUG-002 : Suppression dernier commentaire
+- Supprimer le dernier commentaire d'un article → fonctionne sans erreur
+
+### BUG-003 : Upload images
+- Uploader une image de 5MB → fonctionne
+
+### BUG-004 : Dates/timezone
+- Les dates s'affichent en français avec timezone Europe/Paris
+
+### SEC-001 : Mots de passe hashés
+- Les nouveaux mots de passe sont hashés avec bcrypt
+- Les mots de passe existants sont auto-migrés lors du login
+
+### SEC-002 : Injection SQL
+- Test d'injection SQL : `' OR '1'='1` → ne fonctionne plus
+
+### SEC-003 : CORS + XSS
+- CORS limité aux domaines autorisés
+- XSS dans les commentaires : scripts ne s'exécutent plus
+
+### PERF-001 : N+1 queries
+- Activer le mode performance test → temps de chargement < 200ms
+- Vérifier les logs : seulement 3 requêtes SQL au lieu de 101
+
+### PERF-002 : Optimisation images
+- Upload d'une image de 4MB → redimensionnée et compressée automatiquement
+
+### PERF-003 : Cache API
+- Premier appel à `/api/stats` → requête DB
+- Appels suivants (dans les 5 min) → réponse depuis le cache
+
+## 🎯 Pull Requests
+
+Toutes les corrections ont été implémentées dans des branches séparées :
+- `BUG-001`, `BUG-002`, `BUG-003`, `BUG-004`
+- `SEC-001`, `SEC-002`, `SEC-003`
+- `PERF-001`, `PERF-002`, `PERF-003`
+
+Les Pull Requests sont documentées et mergées dans la branche `main`.
+
+## 📞 Support
+
+Pour toute question ou problème :
+1. Vérifier les logs Docker : `docker logs blog_backend -f`
+2. Vérifier que tous les conteneurs sont en cours d'exécution : `docker ps`
+3. Consulter la documentation dans `PR_DOCUMENTATION/`
+
+## 📄 Licence
+
+Ce projet est un challenge technique pour une candidature de stage.
+
 ---
 
-## 🤝 Bonne chance !
-
-Ce challenge teste vos compétences réelles de développeur. Montrez-nous votre capacité à :
-- 🔍 Analyser et comprendre du code existant
-- 🐛 Débugger méthodiquement
-- 🛠️ Proposer des solutions robustes
-- 📝 Communiquer clairement vos choix
-
-**Prêt ? Rendez-vous dans [CHALLENGE.md](./CHALLENGE.md) !** 🚀
-
+**Bon développement !** 🚀
